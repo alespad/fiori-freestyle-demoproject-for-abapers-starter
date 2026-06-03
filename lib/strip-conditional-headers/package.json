@@ -1,0 +1,11 @@
+{
+  "name": "strip-conditional-headers",
+  "version": "1.0.0",
+  "description": "Rimuove If-Match / If-None-Match dalle richieste proxy verso Northwind",
+  "main": "index.js",
+  "ui5": {
+    "metadata": {
+      "kind": "middleware"
+    }
+  }
+}

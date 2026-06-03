@@ -1,0 +1,293 @@
+<!--
+  Main.view.xml - Vista principale dell'applicazione
+
+  In ABAP: è l'equivalente di uno SCREEN (dynpro) o di un SAP List Viewer (ALV).
+  La vista XML definisce la struttura visiva dello schermo in modo dichiarativo,
+  separando completamente la logica (controller) dalla presentazione (view).
+
+  xmlns = dichiarazione dei namespace, come le USE-PACKAGE in ABAP Object-Oriented.
+  Ogni namespace corrisponde a una libreria UI5:
+    - sap.m     = Mobile controls (Button, Input, Table, Page, Dialog...)
+    - mvc       = Model-View-Controller pattern
+    - f         = sap.ui.layout.form (SimpleForm, Form con layout strutturato)
+    - core      = sap.ui.core (Item, Fragment, controlli di base)
+-->
+<mvc:View
+  controllerName="northwind.demo.controller.Main"
+  xmlns="sap.m"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:f="sap.ui.layout.form"
+  xmlns:core="sap.ui.core"
+  displayBlock="true">
+
+  <!--
+    sap.m.Page = la "finestra" principale dello schermo.
+    In ABAP: corrisponde alla dynpro stessa, con title = titolo del programma.
+    showNavButton=false: non mostriamo il tasto "indietro" (è la pagina root).
+
+    NOTA: il controllo sap.m.App (contenitore radice con position:fixed) è ora
+    in App.view.xml. Il Router carica questa Page nell'App automaticamente.
+  -->
+  <Page
+    id="mainPage"
+    title="Gestione Prodotti Northwind"
+    showNavButton="false">
+
+    <!-- ============================================================ -->
+    <!-- CONTENUTO PRINCIPALE DELLA PAGINA                           -->
+    <!-- ============================================================ -->
+    <content>
+
+      <!--
+        ============================================================
+        SEZIONE 1: PANNELLO FILTRI (FORM DI SELEZIONE)
+        ============================================================
+        In ABAP: è la schermata di selezione (SELECTION-SCREEN) con
+        i campi SELECT-OPTIONS e PARAMETERS per filtrare i dati.
+
+        sap.m.Panel = contenitore espandibile con header.
+        expandable=true: l'utente può nascondere i filtri.
+      -->
+      <Panel
+        headerText="Filtri di Ricerca"
+        expandable="true"
+        expanded="true"
+        class="sapUiMediumMarginBottom">
+
+        <!--
+          sap.ui.layout.form.SimpleForm = form con layout automatico.
+          In ABAP: è come il blocco di campi in una SELECTION-SCREEN
+          o in una schermata di dettaglio con CHAIN/ENDCHAIN.
+
+          editable="true"  = i campi sono modificabili
+          layout="ColumnLayout" = distribuzione su colonne responsive
+        -->
+        <!--
+          NOTA TECNICA: SimpleForm con ColumnLayout accetta solo
+          Label, Title, Toolbar e campi input nella sua content aggregation.
+          Elementi container come HBox/VBox NON sono ammessi (errore runtime).
+          Per questo i pulsanti Cerca/Reset stanno FUORI dal SimpleForm,
+          dentro il Panel come controlli fratelli.
+          In ABAP: è come non poter mettere un INCLUDE TABLE dentro un CHAIN/ENDCHAIN.
+        -->
+        <f:SimpleForm
+          editable="true"
+          layout="ColumnLayout"
+          columnsL="2"
+          columnsM="1">
+
+          <f:content>
+
+            <!--
+              Label + Input: coppia fondamentale in un form.
+              In ABAP: TEXT ... INPUT ... in uno screen painter.
+
+              La Label è automaticamente associata all'Input seguente
+              (accessibilità e labeling automatico).
+            -->
+            <Label text="Nome Prodotto" labelFor="filterNome"/>
+            <Input
+              id="filterNome"
+              placeholder="Es: Chai, Tofu..."
+              width="100%"
+              submit=".onCercaProdotti"/>
+
+            <!--
+              Select = lista a tendina (DropDown).
+              In ABAP: LISTBOX o campo con F4-Help (search help).
+
+              Le voci (items) vengono caricate dinamicamente dal controller
+              tramite chiamata OData esplicita (vedi onInit nel controller).
+              Binding: {categorie>/items} = legge dal modello JSON "categorie"
+                                            la proprietà "items" (array).
+            -->
+            <Label text="Categoria" labelFor="filterCategoria"/>
+            <Select
+              id="filterCategoria"
+              width="100%"
+              forceSelection="false"
+              items="{
+                path: 'categorie>/items',
+                templateShareable: false
+              }">
+              <!--
+                core:Item = singola voce della lista a tendina.
+                key   = valore tecnico (come codice in ABAP)
+                text  = testo visualizzato (come descrizione in ABAP)
+              -->
+              <core:Item key="{categorie>key}" text="{categorie>text}"/>
+            </Select>
+
+          </f:content>
+        </f:SimpleForm>
+
+        <!--
+          I pulsanti stanno FUORI dal SimpleForm ma DENTRO il Panel:
+          il Panel accetta qualsiasi sap.ui.core.Control nella sua content aggregation.
+          HBox = contenitore orizzontale, equivalente di HBOX in ABAP Screen Painter.
+        -->
+        <HBox class="sapUiSmallMarginBegin sapUiSmallMarginBottom sapUiSmallMarginTop">
+          <Button
+            text="Cerca"
+            icon="sap-icon://search"
+            type="Emphasized"
+            press=".onCercaProdotti"
+            class="sapUiSmallMarginEnd"/>
+          <Button
+            text="Reset"
+            icon="sap-icon://clear-filter"
+            press=".onResetFiltri"/>
+        </HBox>
+
+      </Panel>
+
+      <!-- ============================================================ -->
+      <!-- SEZIONE 2: TABELLA PRODOTTI (BINDING DIRETTO ODATA)         -->
+      <!-- ============================================================ -->
+      <!--
+        sap.m.Table = tabella responsive (come ALV Grid in ABAP).
+
+        items="{/Products}" = BINDING DICHIARATIVO diretto al modello OData.
+        - Il "/" iniziale indica la radice del servizio
+        - "Products" è il nome dell'EntitySet nel servizio OData
+        - UI5 genera automaticamente la richiesta HTTP GET /northwind/Products
+        - È l'equivalente ABAP di: SELECT * FROM MARA INTO TABLE @lt_dati.
+          ma tutto in automatico, senza scrivere codice nel controller!
+
+        growing="true"         = caricamento lazy (come SCROLL nell'ALV)
+        growingThreshold="15"  = mostra 15 righe per volta
+        updateFinished=".onAggiornamentoTabella" = evento al termine del caricamento
+      -->
+      <Table
+        id="tableProdotti"
+        items="{/Products}"
+        growing="true"
+        growingThreshold="15"
+        busyIndicatorDelay="0"
+        noDataText="Nessun prodotto trovato"
+        updateFinished=".onAggiornamentoTabella">
+
+        <!--
+          Toolbar della tabella con titolo, contatore e azioni.
+          Approccio List Report floorplan: le azioni sulla lista (Create, Delete...)
+          stanno nella toolbar della tabella, non nell'header della Page.
+          In ABAP: come la barra degli strumenti dell'ALV con i bottoni Custom.
+        -->
+        <headerToolbar>
+          <Toolbar>
+            <Title text="Lista Prodotti" level="H2"/>
+            <ToolbarSpacer/>
+            <!--
+              Testo aggiornato dinamicamente dal controller nell'evento updateFinished.
+              In ABAP: come una variabile testo nella barra di stato dell'ALV.
+            -->
+            <Text id="conteggioRighe" text=""/>
+            <!--
+              Bottone "Nuovo Prodotto" nella toolbar della tabella.
+              Pattern List Report: le azioni di creazione stanno qui,
+              vicino alla lista su cui agiscono (non nell'header della Page).
+            -->
+            <Button
+              text="Nuovo Prodotto"
+              icon="sap-icon://add"
+              type="Emphasized"
+              press=".onNuovoProdottoPress"/>
+          </Toolbar>
+        </headerToolbar>
+
+        <!--
+          Definizione colonne della tabella.
+          In ABAP: corrisponde a FIELDCAT dell'ALV (struttura descrittiva delle colonne).
+
+          minScreenWidth + demandPopin = comportamento responsive:
+          su schermi piccoli le colonne diventano "pop-in" (righe annidate).
+        -->
+        <columns>
+          <Column width="5rem">
+            <Text text="ID"/>
+          </Column>
+          <Column>
+            <Text text="Nome Prodotto"/>
+          </Column>
+          <Column minScreenWidth="Tablet" demandPopin="true">
+            <Text text="Quantità per Unità"/>
+          </Column>
+          <Column hAlign="End" width="8rem">
+            <Text text="Prezzo"/>
+          </Column>
+          <Column hAlign="End" width="6rem" minScreenWidth="Tablet" demandPopin="true">
+            <Text text="Stock"/>
+          </Column>
+        </columns>
+
+        <!--
+          Template di riga: definisce come ogni singola riga viene renderizzata.
+          In ABAP: è come definire il layout di output dell'ALV campo per campo.
+
+          ColumnListItem con type="Navigation" mostra la freccia ">" a destra
+          e rende la riga cliccabile. press=".onDettaglioProdotto" chiama
+          il gestore eventi nel controller quando l'utente clicca sulla riga.
+
+          I binding {ProductID}, {ProductName} etc. leggono automaticamente i valori
+          dall'entity OData corrispondente alla riga (come sy-field o FIELD-SYMBOLS in ALV).
+        -->
+        <items>
+          <ColumnListItem
+            press=".onDettaglioProdotto"
+            type="Navigation"
+            tooltip="Clicca per vedere i dettagli del prodotto">
+
+            <cells>
+              <!--
+                ObjectIdentifier: visualizza un identificatore con titolo (testo bold).
+                title={ProductID} = legge il campo ProductID dell'entity OData corrente.
+              -->
+              <ObjectIdentifier title="{ProductID}"/>
+
+              <Text text="{ProductName}"/>
+
+              <Text text="{QuantityPerUnit}"/>
+
+              <!--
+                ObjectNumber: visualizza un valore numerico con unità.
+                state con expression binding {= ... ? ... : ...} = operatore ternario
+                (come IF ... THEN ... ELSE ... in ABAP).
+                Se il prezzo > 20 = verde (Success), altrimenti arancione (Warning).
+              -->
+              <ObjectNumber
+                number="{
+                  path: 'UnitPrice',
+                  type: 'sap.ui.model.type.Float',
+                  formatOptions: { decimals: 2, decimalSeparator: ',', groupingSeparator: '.' }
+                }"
+                unit="EUR"
+                state="{= ${UnitPrice} > 20 ? 'Success' : 'Warning'}"/>
+
+              <ObjectNumber
+                number="{UnitsInStock}"
+                unit="pz"
+                state="{= ${UnitsInStock} === 0 ? 'Error' : 'None'}"/>
+            </cells>
+
+          </ColumnListItem>
+        </items>
+
+      </Table>
+
+    </content>
+
+    <!--
+      Footer della pagina con barra informativa.
+      In ABAP: come la riga di stato in fondo allo schermo (SET TITLEBAR).
+    -->
+    <footer>
+      <OverflowToolbar>
+        <ToolbarSpacer/>
+        <Text text="Dati da Northwind OData V2 - Solo lettura"/>
+        <ToolbarSpacer/>
+      </OverflowToolbar>
+    </footer>
+
+  </Page>
+
+</mvc:View>

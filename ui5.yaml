@@ -1,0 +1,35 @@
+specVersion: "3.0"
+metadata:
+  name: northwind-demo-workshop
+type: application
+
+# Configurazione del framework UI5 (come SAPUI5 release note in SAP)
+framework:
+  name: OpenUI5
+  version: "1.120.0"
+  libraries:
+    - name: sap.m
+    - name: sap.ui.core
+    - name: sap.ui.layout
+    - name: themelib_sap_horizon
+
+server:
+  customMiddleware:
+    # Step 1: rimuove If-Match / If-None-Match PRIMA che arrivino al proxy.
+    # Northwind rifiuta questi header sulle collection OData.
+    # Viene montato dopo compression ma PRIMA del proxy (grazie all'ordine qui sotto).
+    - name: strip-conditional-headers
+      afterMiddleware: compression
+
+    # Step 2: proxy verso Northwind.
+    # afterMiddleware: strip-conditional-headers → gira DOPO lo strip, quindi
+    # gli header condizionali sono già stati rimossi dalla richiesta.
+    # removeETag: true = rimuove l'ETag dalle risposte Northwind, così il browser
+    # non lo memorizza e non lo rimanda nelle richieste successive come If-None-Match.
+    - name: ui5-middleware-simpleproxy
+      afterMiddleware: strip-conditional-headers
+      mountPath: /northwind
+      configuration:
+        baseUri: "https://services.odata.org/V2/Northwind/Northwind.svc"
+        strictSSL: false
+        removeETag: true

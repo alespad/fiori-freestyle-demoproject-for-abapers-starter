@@ -1,0 +1,14 @@
+{
+  "name": "northwind-demo-workshop",
+  "version": "1.0.0",
+  "description": "Demo SAPUI5 per workshop ABAP developer - Northwind OData",
+  "scripts": {
+    "start": "ui5 serve",
+    "build": "ui5 build"
+  },
+  "devDependencies": {
+    "@ui5/cli": "^3.0.0",
+    "ui5-middleware-simpleproxy": "^0.9.0",
+    "strip-conditional-headers": "file:./lib/strip-conditional-headers"
+  }
+}

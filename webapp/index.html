@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop SAPUI5 - Demo Northwind</title>
+
+  <!--
+    Bootstrap di SAPUI5/OpenUI5
+    Equivalente ABAP: il INCLUDE che carica le librerie di base del programma.
+
+    Parametri chiave:
+      - src:              URL della libreria core (da npm locale via ui5 serve)
+      - data-sap-ui-theme: tema grafico (sap_horizon = Fiori 3 Next)
+      - data-sap-ui-libs:  librerie caricate subito (come dichiarazione USE in ABAP)
+      - data-sap-ui-resourceroots: mappa il namespace del progetto alla cartella webapp/
+      - data-sap-ui-oninit: chiama ComponentSupport che avvia il Componente definito sotto
+      - data-sap-ui-async: caricamento asincrono (migliori performance)
+  -->
+  <script id="sap-ui-bootstrap"
+    src="resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-libs="sap.m,sap.ui.layout"
+    data-sap-ui-resourceroots='{"northwind.demo": "./"}'
+    data-sap-ui-oninit="module:sap/ui/core/ComponentSupport"
+    data-sap-ui-compatVersion="edge"
+    data-sap-ui-async="true">
+  </script>
+</head>
+
+<body class="sapUiBody" id="content">
+  <!--
+    Tag speciale: ComponentSupport rileva questo div e istanzia il Component.js
+    È il punto di ingresso dell'applicazione, come la transazione in SAP.
+    data-name = namespace del Component (deve corrispondere a manifest.json > sap.app.id)
+  -->
+  <div data-sap-ui-component
+    data-name="northwind.demo"
+    data-id="container"
+    data-settings='{"id": "northwind.demo"}'>
+  </div>
+</body>
+</html>

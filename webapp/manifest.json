@@ -1,0 +1,101 @@
+{
+  "_version": "1.58.0",
+
+  "sap.app": {
+    "id": "northwind.demo",
+    "type": "application",
+    "title": "Workshop SAPUI5 - Gestione Prodotti",
+    "description": "Demo per workshop ABAP developer: binding OData, form, dialog e routing",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+
+    "dataSources": {
+      "Northwind": {
+        "uri": "/northwind/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "2.0"
+        }
+      }
+    }
+  },
+
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": false
+    }
+  },
+
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "northwind.demo.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "appView"
+    },
+
+    "dependencies": {
+      "minUI5Version": "1.108.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {}
+      }
+    },
+
+    "models": {
+      "": {
+        "dataSource": "Northwind",
+        "preload": true,
+        "settings": {
+          "useBatch": false,
+          "defaultCountMode": "Inline"
+        }
+      }
+    },
+
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "viewPath": "northwind.demo.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true
+      },
+      "routes": [
+        {
+          "name": "main",
+          "pattern": "",
+          "target": ["main"]
+        },
+        {
+          "name": "detail",
+          "pattern": "Products({productId})",
+          "target": ["detail"]
+        }
+      ],
+      "targets": {
+        "main": {
+          "viewId": "main",
+          "viewName": "Main",
+          "viewLevel": 1
+        },
+        "detail": {
+          "viewId": "detail",
+          "viewName": "Detail",
+          "viewLevel": 2
+        }
+      }
+    },
+
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    }
+  }
+}

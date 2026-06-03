@@ -1,0 +1,185 @@
+<!--
+  Detail.view.xml - Vista di dettaglio del prodotto selezionato
+
+  Questa vista riceve il ProductID tramite la URL (routing) e si lega
+  automaticamente al record OData corrispondente via Element Binding.
+
+  In ABAP: è come la schermata di visualizzazione di un record (es. MM03, VA03):
+  si apre passando la chiave (MATNR, VBELN...) e mostra i dati relativi.
+
+  Differenza con il dialog ProdottoDettaglio.fragment.xml (approccio precedente):
+  - Dialog: overlay sulla stessa schermata, nessuna URL, no storia browser
+  - Routing: URL cambia (#/Products/5), tasto Back funziona, bookmark possibile
+-->
+<mvc:View
+  controllerName="northwind.demo.controller.Detail"
+  xmlns="sap.m"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:f="sap.ui.layout.form"
+  displayBlock="true">
+
+  <!--
+    Page con showNavButton=true: mostra il tasto "indietro" nell'header.
+    navButtonPress chiama onNavBack nel controller che usa il Router.
+    In ABAP: corrisponde alla funzione BACK (F3) nella barra dei comandi.
+  -->
+  <Page
+    id="detailPage"
+    title="Dettaglio Prodotto"
+    showNavButton="true"
+    navButtonPress=".onNavBack"
+    busyIndicatorDelay="0">
+
+    <content>
+
+      <!--
+        ObjectHeader: header visivo con le informazioni principali del prodotto.
+        In ABAP: come la sezione di intestazione di un ALV o il primo blocco
+        di una schermata di dettaglio (es. i dati base in MM03).
+
+        I binding {ProductName}, {UnitPrice} etc. leggono dall'Element Binding
+        impostato nel controller tramite this.getView().bindElement("/Products(5)").
+        Tutti i figli della vista ereditano questo contesto automaticamente.
+      -->
+      <ObjectHeader
+        id="productHeader"
+        title="{ProductName}"
+        intro="{Category/CategoryName}"
+        number="{
+          path: 'UnitPrice',
+          type: 'sap.ui.model.type.Float',
+          formatOptions: { decimals: 2, decimalSeparator: ',', groupingSeparator: '.' }
+        }"
+        numberUnit="EUR"
+        backgroundDesign="Transparent">
+
+        <statuses>
+          <!--
+            ObjectStatus: indicatori di stato con colore semantico.
+            Expression binding {= ... ? ... : ...} = operatore ternario JS
+            (come IF ... THEN ... ELSE ... in ABAP).
+          -->
+          <ObjectStatus
+            text="{= ${UnitsInStock} === 0 ? 'Esaurito' : ${UnitsInStock} + ' pz in stock'}"
+            state="{= ${UnitsInStock} === 0 ? 'Error' : 'Success'}"/>
+          <ObjectStatus
+            text="{= ${Discontinued} ? 'Fuori produzione' : 'Attivo'}"
+            state="{= ${Discontinued} ? 'Warning' : 'None'}"/>
+        </statuses>
+
+      </ObjectHeader>
+
+      <!-- ============================================================ -->
+      <!-- PANNELLO 1: DATI PRODOTTO                                    -->
+      <!-- ============================================================ -->
+      <Panel
+        headerText="Dati Prodotto"
+        expandable="false"
+        class="sapUiMediumMarginTop sapUiMediumMarginBeginEnd">
+
+        <f:SimpleForm
+          editable="false"
+          layout="ColumnLayout"
+          columnsL="2"
+          columnsM="1">
+
+          <f:content>
+            <Label text="ID Prodotto"/>
+            <Text text="{ProductID}"/>
+
+            <Label text="Nome Prodotto"/>
+            <Text text="{ProductName}"/>
+
+            <Label text="Quantità per Unità"/>
+            <Text text="{QuantityPerUnit}"/>
+
+            <Label text="Prezzo Unitario"/>
+            <ObjectNumber
+              number="{
+                path: 'UnitPrice',
+                type: 'sap.ui.model.type.Float',
+                formatOptions: { decimals: 2, decimalSeparator: ',', groupingSeparator: '.' }
+              }"
+              unit="EUR"/>
+
+            <Label text="Unità in Stock"/>
+            <ObjectNumber
+              number="{UnitsInStock}"
+              unit="pz"
+              state="{= ${UnitsInStock} === 0 ? 'Error' : 'None'}"/>
+
+            <Label text="Unità Ordinate"/>
+            <Text text="{UnitsOnOrder}"/>
+
+            <Label text="Scorta Minima (Reorder Level)"/>
+            <Text text="{ReorderLevel}"/>
+
+            <Label text="Fuori Produzione"/>
+            <CheckBox selected="{Discontinued}" enabled="false"/>
+          </f:content>
+        </f:SimpleForm>
+
+      </Panel>
+
+      <!-- ============================================================ -->
+      <!-- PANNELLO 2: CATEGORIA (dati da navigation property espansa)  -->
+      <!-- ============================================================ -->
+      <!--
+        I campi {Category/CategoryName} accedono alla navigation property
+        "Category" espansa nella chiamata OData ($expand=Category).
+        In ABAP: come leggere da una tabella collegata tramite JOIN o
+                 tramite un READ TABLE con chiave esterna.
+      -->
+      <Panel
+        headerText="Categoria"
+        expandable="true"
+        expanded="true"
+        class="sapUiSmallMarginTop sapUiMediumMarginBeginEnd">
+
+        <f:SimpleForm editable="false" layout="ColumnLayout" columnsL="2" columnsM="1">
+          <f:content>
+            <Label text="Nome Categoria"/>
+            <Text text="{Category/CategoryName}"/>
+
+            <Label text="Descrizione"/>
+            <Text text="{Category/Description}"/>
+          </f:content>
+        </f:SimpleForm>
+
+      </Panel>
+
+      <!-- ============================================================ -->
+      <!-- PANNELLO 3: FORNITORE (dati da navigation property espansa)  -->
+      <!-- ============================================================ -->
+      <Panel
+        headerText="Fornitore"
+        expandable="true"
+        expanded="true"
+        class="sapUiSmallMarginTop sapUiMediumMarginBeginEnd sapUiMediumMarginBottom">
+
+        <f:SimpleForm editable="false" layout="ColumnLayout" columnsL="2" columnsM="1">
+          <f:content>
+            <Label text="Azienda"/>
+            <Text text="{Supplier/CompanyName}"/>
+
+            <Label text="Contatto"/>
+            <Text text="{Supplier/ContactName}"/>
+
+            <Label text="Ruolo"/>
+            <Text text="{Supplier/ContactTitle}"/>
+
+            <Label text="Paese"/>
+            <Text text="{Supplier/Country}"/>
+
+            <Label text="Città"/>
+            <Text text="{Supplier/City}"/>
+          </f:content>
+        </f:SimpleForm>
+
+      </Panel>
+
+    </content>
+
+  </Page>
+
+</mvc:View>

@@ -1,0 +1,21 @@
+<!--
+  App.view.xml - Vista radice dell'applicazione (container di navigazione)
+
+  Contiene SOLO il controllo sap.m.App, che funge da contenitore principale
+  in cui il Router (configurato in manifest.json) carica le viste dinamicamente.
+
+  In ABAP: è come il programma DIALOG principale (MODULE POOL) che avvia
+  la navigazione tra le dynnpro tramite LEAVE TO SCREEN o CALL SCREEN.
+
+  Il Router usa l'ID "app" (controlId in manifest.json) per sapere dove
+  inserire le pagine quando si naviga tra le route.
+  Ogni route carica la sua vista nella aggregation "pages" di questo App.
+-->
+<mvc:View
+  xmlns="sap.m"
+  xmlns:mvc="sap.ui.core.mvc"
+  displayBlock="true">
+
+  <App id="app"/>
+
+</mvc:View>

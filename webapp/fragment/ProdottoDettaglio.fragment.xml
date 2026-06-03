@@ -1,0 +1,142 @@
+<!--
+  ProdottoDettaglio.fragment.xml - Fragment per il dialog di dettaglio prodotto
+
+  In ABAP: è come un INCLUDE SCREEN o una function module che mostra un popup
+  con le informazioni di un record in sola lettura.
+
+  core:FragmentDefinition = contenitore del fragment (non viene renderizzato direttamente)
+  Il Fragment viene caricato dal controller con Fragment.load() e poi .open().
+
+  *** ELEMENT BINDING ***
+  Questo dialog usa l'Element Binding: il controller lega il dialog a un percorso OData
+  come "/Products(1)". Tutti i binding {ProductName}, {UnitPrice} etc. all'interno
+  leggono automaticamente i valori di quel singolo record.
+  In ABAP: READ TABLE INTO ls_prodotto WHERE ProductID = lv_id.
+           e poi uso ls_prodotto-nome, ls_prodotto-prezzo nel popup.
+-->
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.ui.layout.form">
+
+  <!--
+    sap.m.Dialog = popup modale.
+    In ABAP: come una CALL SCREEN con TYPE 'M' (modale) o una POPUP_TO_DISPLAY_TEXT.
+
+    title: il binding {ProductName} mostra il nome del prodotto nell'intestazione del dialog.
+           Il valore viene letto dall'Element Binding impostato dal controller.
+    contentWidth: larghezza massima del dialog
+    draggable: l'utente può spostare il dialog
+    resizable: l'utente può ridimensionare il dialog
+  -->
+  <Dialog
+    id="dialogDettaglio"
+    title="Dettaglio: {ProductName}"
+    contentWidth="650px"
+    draggable="true"
+    resizable="true"
+    state="None">
+
+    <content>
+      <!--
+        sap.ui.layout.form.SimpleForm = form strutturato con coppie Label/Campo.
+        In ABAP: come il layout di una schermata di visualizzazione con
+                 TEXT e GET CURSOR FIELD per ogni campo.
+
+        editable="false" = tutti i campi sono in sola lettura (come modalità Display)
+        layout="ColumnLayout" = layout responsive su colonne
+        columnsL="2" = 2 colonne su schermi grandi (come avere 2 blocchi affiancati)
+        columnsM="1" = 1 colonna su schermi medi
+      -->
+      <f:SimpleForm
+        editable="false"
+        layout="ColumnLayout"
+        columnsL="2"
+        columnsM="1">
+
+        <f:content>
+
+          <!-- === COLONNA SINISTRA / PRIMA COLONNA === -->
+
+          <!--
+            Coppia Label + Text: il modo più comune di mostrare un campo in sola lettura.
+            In ABAP: TEXT(20) '...' VALUE 'campo'.
+            {ProductID} legge il valore dal record OData linkato via Element Binding.
+          -->
+          <Label text="ID Prodotto"/>
+          <Text text="{ProductID}"/>
+
+          <Label text="Nome Prodotto"/>
+          <Text text="{ProductName}"/>
+
+          <Label text="Categoria"/>
+          <!--
+            Navigazione OData: Category/CategoryName accede alla navigation property "Category"
+            che è stata espansa nella chiamata (parameters: { expand: "Category" }).
+            In ABAP: come accedere a un campo di una tabella collegata tramite JOIN.
+          -->
+          <Text text="{Category/CategoryName}"/>
+
+          <Label text="Fornitore"/>
+          <Text text="{Supplier/CompanyName}"/>
+
+          <!-- === COLONNA DESTRA / SECONDA COLONNA === -->
+
+          <Label text="Quantità per Unità"/>
+          <Text text="{QuantityPerUnit}"/>
+
+          <Label text="Prezzo Unitario"/>
+          <!--
+            ObjectNumber: controllo specializzato per valori numerici con unità.
+            Formatta automaticamente il numero (separatori decimali/migliaia).
+          -->
+          <ObjectNumber
+            number="{
+              path: 'UnitPrice',
+              type: 'sap.ui.model.type.Float',
+              formatOptions: {
+                decimals: 2,
+                decimalSeparator: ',',
+                groupingSeparator: '.'
+              }
+            }"
+            unit="EUR"/>
+
+          <Label text="Unità in Stock"/>
+          <ObjectNumber
+            number="{UnitsInStock}"
+            unit="pz"
+            state="{= ${UnitsInStock} === 0 ? 'Error' : 'Success'}"/>
+
+          <Label text="Unità Ordinate"/>
+          <Text text="{UnitsOnOrder}"/>
+
+          <Label text="Scorta Minima"/>
+          <Text text="{ReorderLevel}"/>
+
+          <!--
+            CheckBox in sola lettura: mostra un valore booleano.
+            In ABAP: campo tipo ABAP_BOOL o ABAP_BOOLEAN visualizzato con icona.
+            enabled="false" = non modificabile dall'utente.
+          -->
+          <Label text="Fuori Produzione"/>
+          <CheckBox selected="{Discontinued}" enabled="false"/>
+
+        </f:content>
+      </f:SimpleForm>
+    </content>
+
+    <!--
+      Pulsanti in fondo al dialog.
+      In ABAP: come i pushbutton della barra funzioni di un CALL SCREEN.
+    -->
+    <buttons>
+      <Button
+        text="Chiudi"
+        icon="sap-icon://decline"
+        press=".onChiudiDettaglio"/>
+    </buttons>
+
+  </Dialog>
+
+</core:FragmentDefinition>

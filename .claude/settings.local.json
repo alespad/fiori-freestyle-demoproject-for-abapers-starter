@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm start *)",
+      "Bash(python -c \"import json,sys; d=json.load\\(sys.stdin\\); pkg=d.get\\('packages',{}\\).get\\('node_modules/ui5-middleware-simpleproxy',{}\\); print\\('Version:', pkg.get\\('version','not found'\\)\\)\")",
+      "PowerShell(Get-Process *)",
+      "Bash(npm install *)",
+      "Bash(python -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d.get\\('ui5',{}\\), indent=2\\)\\)\")",
+      "Bash(python *)",
+      "Bash(node -e \"require\\('strip-conditional-headers'\\); console.log\\('OK'\\)\")"
+    ]
+  }
+}

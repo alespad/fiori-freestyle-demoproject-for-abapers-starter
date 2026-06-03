@@ -1,0 +1,154 @@
+<!--
+  ProdottoNuovo.fragment.xml - Fragment per il dialog di inserimento nuovo prodotto
+
+  In ABAP: è come una schermata di inserimento (es. MM01, VA01) o
+  un popup di input con CALL SCREEN TYPE 'M'.
+
+  *** MODELLO JSON LOCALE per FORM ***
+  Questo dialog NON usa l'Element Binding OData, ma si lega al modello JSON locale
+  "formModel" creato dal controller nel metodo onNuovoProdottoPress().
+  La sintassi {formModel>/ProductName} significa:
+    - "formModel" = nome del modello (non quello OData default)
+    - ">"         = radice del modello JSON
+    - "ProductName" = proprietà dell'oggetto JSON
+
+  Questo pattern separa i dati "work in progress" (formModel) dai dati
+  già salvati nel backend (OData model). È come avere una struttura di lavoro
+  ls_prodotto_wip TYPE /nws/products separata dalla tabella del database.
+-->
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.ui.layout.form">
+
+  <Dialog
+    id="dialogNuovoProdotto"
+    title="Nuovo Prodotto"
+    contentWidth="600px"
+    draggable="true"
+    state="None">
+
+    <content>
+      <!--
+        Form MODIFICABILE (editable="true").
+        In ABAP: schermata con INPUT fields attivi.
+
+        I campi qui usano il binding al modello locale "formModel":
+        - Value di un Input si lega con {formModel>/ProductName}
+        - Questa è la "due-way binding": quando l'utente modifica il campo,
+          il modello viene aggiornato automaticamente (e viceversa)
+        - In ABAP: come i FIELD che si legano direttamente alle variabili
+          dichiarate nel programma (FIELD <screen_field> = ls_prodotto-nome)
+      -->
+      <f:SimpleForm
+        id="formNuovoProdotto"
+        editable="true"
+        layout="ColumnLayout"
+        columnsL="1"
+        columnsM="1">
+
+        <f:content>
+
+          <!--
+            Campo obbligatorio: required="true" sulla Label aggiunge l'asterisco (*).
+            In ABAP: campo con OBLIGATORY nel Screen Painter.
+          -->
+          <Label text="Nome Prodotto" labelFor="inputNome" required="true"/>
+          <!--
+            Input = campo di testo modificabile.
+            value="{formModel>/ProductName}" = two-way binding con il modello JSON locale.
+            Quando l'utente scrive, formModel aggiorna automaticamente la proprietà.
+            valueLiveUpdate="true" = aggiorna il modello ad ogni tasto (non solo al tab).
+          -->
+          <Input
+            id="inputNome"
+            value="{formModel>/ProductName}"
+            placeholder="Inserisci il nome del prodotto..."
+            maxLength="40"
+            valueLiveUpdate="true"/>
+
+          <Label text="Quantità per Unità" labelFor="inputQta"/>
+          <Input
+            id="inputQta"
+            value="{formModel>/QuantityPerUnit}"
+            placeholder="Es: 12 boxes x 10 bags, 24 pkgs..."
+            maxLength="20"/>
+
+          <Label text="Prezzo Unitario (EUR)" labelFor="inputPrezzo"/>
+          <!--
+            type="Number" = campo numerico con tastiera numerica su mobile.
+            In ABAP: campo di tipo CURR o QUAN nello screen painter.
+          -->
+          <Input
+            id="inputPrezzo"
+            value="{formModel>/UnitPrice}"
+            type="Number"
+            placeholder="0.00"
+            maxLength="10"/>
+
+          <Label text="Unità in Stock" labelFor="inputStock"/>
+          <Input
+            id="inputStock"
+            value="{formModel>/UnitsInStock}"
+            type="Number"
+            placeholder="0"
+            maxLength="6"/>
+
+          <Label text="Categoria" labelFor="selectCategoriaForm"/>
+          <!--
+            Select (dropdown) con binding al modello "categorie" (già caricato in onInit).
+            selectedKey è legato al formModel, le voci vengono dal modello categorie.
+            In ABAP: LISTBOX con VALUES caricate da una SELECT nella INITIALIZATION.
+          -->
+          <Select
+            id="selectCategoriaForm"
+            selectedKey="{formModel>/CategoryID}"
+            forceSelection="false"
+            width="100%"
+            items="{
+              path: 'categorie>/items',
+              templateShareable: true
+            }">
+            <core:Item key="{categorie>key}" text="{categorie>text}"/>
+          </Select>
+
+        </f:content>
+      </f:SimpleForm>
+
+      <!--
+        MessageStrip: messaggio informativo nel dialog.
+        type="Information" = banda blu (come MESSAGE I in ABAP).
+        showCloseButton: l'utente può chiuderlo.
+      -->
+      <MessageStrip
+        text="Nota: Il servizio Northwind è in sola lettura. Il salvataggio genererà un errore atteso, utile per vedere la gestione degli errori OData."
+        type="Information"
+        showCloseButton="true"
+        class="sapUiSmallMarginTop sapUiSmallMarginBottom"/>
+
+    </content>
+
+    <buttons>
+      <!--
+        Pulsante primario (type="Emphasized" = bottone blu).
+        In ABAP: F11 / SAVE nella GUI.
+      -->
+      <Button
+        text="Salva"
+        icon="sap-icon://save"
+        type="Emphasized"
+        press=".onSalvaProdotto"/>
+
+      <!--
+        Pulsante secondario (type="Default" = bottone grigio).
+        In ABAP: F12 / BACK / CANCEL nella GUI.
+      -->
+      <Button
+        text="Annulla"
+        icon="sap-icon://decline"
+        press=".onAnnullaNuovoProdotto"/>
+    </buttons>
+
+  </Dialog>
+
+</core:FragmentDefinition>
