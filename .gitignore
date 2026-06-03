@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# UI5 build output
+dist/
+
+# UI5 framework cache (downloaded by ui5 serve/build)
+.ui5/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env
+.env.local
